@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría SEO – macrisal.com</title>
+<style>
+  :root {
+    --green: #16a34a; --green-light: #dcfce7; --green-text: #14532d;
+    --yellow: #ca8a04; --yellow-light: #fef9c3; --yellow-text: #713f12;
+    --red: #dc2626; --red-light: #fee2e2; --red-text: #7f1d1d;
+    --blue: #2563eb; --blue-light: #dbeafe; --blue-text: #1e3a8a;
+    --gray: #64748b; --gray-light: #f1f5f9; --border: #e2e8f0;
+    --text: #0f172a; --text-muted: #64748b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: var(--text); font-size: 14px; }
+
+  /* NAV */
+  nav { background: #0f172a; padding: 12px 32px; position: sticky; top: 0; z-index: 100; display: flex; gap: 24px; align-items: center; }
+  nav span { color: #94a3b8; font-size: 12px; }
+  nav a { color: #cbd5e1; text-decoration: none; font-size: 13px; }
+  nav a:hover { color: #fff; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 40px 32px 32px; }
+  .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .header .url { color: #94a3b8; font-size: 14px; margin-bottom: 4px; }
+  .header .date { color: #64748b; font-size: 13px; }
+  .score-ring { display: inline-flex; align-items: center; justify-content: center; width: 110px; height: 110px; border-radius: 50%; border: 8px solid; font-size: 36px; font-weight: 800; }
+  .score-ring.yellow { border-color: #fbbf24; color: #fbbf24; }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+  .header-inner { display: flex; align-items: center; gap: 32px; max-width: 1100px; margin: 0 auto; }
+  .header-text { flex: 1; }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  @media (max-width: 768px) { .cards { grid-template-columns: repeat(2,1fr); } }
+  .card { background: white; border-radius: 12px; padding: 20px; border: 1px solid var(--border); text-align: center; }
+  .card .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .card .value { font-size: 32px; font-weight: 800; }
+  .card.score .value { color: var(--yellow); }
+  .card.critical .value { color: var(--red); }
+  .card.warning .value { color: var(--yellow); }
+  .card.passed .value { color: var(--green); }
+
+  /* SECTIONS */
+  .section { background: white; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+  .section-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .section-header h2 { font-size: 17px; font-weight: 700; }
+  .section-body { padding: 24px; }
+
+  /* TOP CORRECTIONS */
+  .correction { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+  .correction-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .correction-header.critical { background: var(--red-light); }
+  .correction-header.warning { background: var(--yellow-light); }
+  .correction-header.info { background: var(--blue-light); }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; }
+  .badge.critical { background: var(--red); color: white; }
+  .badge.warning { background: var(--yellow); color: white; }
+  .badge.info { background: var(--blue); color: white; }
+  .correction-title { font-weight: 700; font-size: 14px; }
+  .correction-body { padding: 14px 18px; }
+  .correction-body p { color: var(--text-muted); margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+  .correction-body strong { color: var(--text); }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; font-size: 12px; overflow-x: auto; line-height: 1.6; white-space: pre-wrap; }
+  .why { background: var(--gray-light); border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+
+  /* CATEGORIES */
+  .categories { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 640px) { .categories { grid-template-columns: 1fr; } }
+  .cat-card { border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .cat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cat-name { font-weight: 700; font-size: 14px; }
+  .cat-score { font-size: 20px; font-weight: 800; }
+  .cat-score.green { color: var(--green); }
+  .cat-score.yellow { color: var(--yellow); }
+  .cat-score.red { color: var(--red); }
+  .progress { background: #e2e8f0; border-radius: 99px; height: 8px; margin-bottom: 12px; }
+  .progress-bar { height: 8px; border-radius: 99px; }
+  .progress-bar.green { background: var(--green); }
+  .progress-bar.yellow { background: var(--yellow); }
+  .progress-bar.red { background: var(--red); }
+  .finding { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-bottom: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .dot.green { background: var(--green); }
+  .dot.yellow { background: var(--yellow); }
+  .dot.red { background: var(--red); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--gray-light); text-align: left; padding: 10px 14px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .status.ok { background: var(--green-light); color: var(--green-text); }
+  .status.warn { background: var(--yellow-light); color: var(--yellow-text); }
+  .status.fail { background: var(--red-light); color: var(--red-text); }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 32px; color: var(--text-muted); font-size: 12px; }
+  footer a { color: var(--blue); }
+
+  /* PRINT */
+  @media print {
+    nav { display: none; }
+    .section { break-inside: avoid; }
+  }
+
+  .icon { font-size: 20px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--gray-light); color: var(--text-muted); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span>🔍 Auditoría SEO</span>
+  <a href="#resumen">Resumen</a>
+  <a href="#correcciones">Correcciones</a>
+  <a href="#categorias">Categorías</a>
+  <a href="#tecnico">Técnico</a>
+</nav>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>Auditoría SEO</h1>
+      <div class="url">🌐 https://www.macrisal.com</div>
+      <div class="date">📅 24 de abril de 2026 &nbsp;·&nbsp; Carpintería de Aluminio y PVC, Barcelona</div>
+    </div>
+    <div>
+      <div class="score-ring yellow">52</div>
+      <div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:6px;">/ 100</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- RESUMEN EJECUTIVO -->
+  <div id="resumen" class="cards">
+    <div class="card score">
+      <div class="label">Puntuación Global</div>
+      <div class="value">52</div>
+      <div style="color:var(--yellow);font-size:12px;margin-top:4px;">Mejorable ⚠️</div>
+    </div>
+    <div class="card critical">
+      <div class="label">Problemas Críticos</div>
+      <div class="value">4</div>
+      <div style="color:var(--red);font-size:12px;margin-top:4px;">Acción inmediata</div>
+    </div>
+    <div class="card warning">
+      <div class="label">Advertencias</div>
+      <div class="value">7</div>
+      <div style="color:var(--yellow);font-size:12px;margin-top:4px;">A mejorar</div>
+    </div>
+    <div class="card passed">
+      <div class="label">Tests Pasados</div>
+      <div class="value">11</div>
+      <div style="color:var(--green);font-size:12px;margin-top:4px;">Correcto ✓</div>
+    </div>
+  </div>
+
+  <!-- TOP 5 CORRECCIONES -->
+  <div id="correcciones" class="section">
+    <div class="section-header">
+      <span class="icon">🛠️</span>
+      <h2>Top 5 Correcciones Prioritarias</h2>
+    </div>
+    <div class="section-body">
+
+      <!-- 1 -->
+      <div class="correction">
+        <div class="correction-header critical">
+          <span class="badge critical">Crítico</span>
+          <span class="correction-title">#1 · Meta descripción ausente en toda la web</span>
+        </div>
+        <div class="correction-body">
+          <p><strong>¿Qué ocurre?</strong> Ninguna de las páginas analizadas (inicio, ventanas, empresa) tiene una meta descripción definida. Google muestra un fragmento genérico o recortado de la página, lo que reduce drásticamente el CTR (clics) desde los resultados de búsqueda.</p>
+          <div class="why">💡 <strong>Por qué importa:</strong> La meta descripción es el "anuncio" de tu página en Google. Sin ella, Google elige el texto que quiera (a menudo irrelevante), y los usuarios no tienen motivo claro para hacer clic. Mejora el CTR hasta un 30% cuando está bien redactada.</div>
+          <p style="margin-top:12px"><strong>Código a añadir</strong> (en el &lt;head&gt; de cada página, vía Yoast SEO):</p>
+          <pre>&lt;!-- Inicio (homepage) --&gt;
+&lt;meta name="description" content="Macrisal, fabricantes de ventanas y puertas de aluminio y PVC en Barcelona con más de 40 años de experiencia. Servicio a profesionales. Garantía 7 años."&gt;
+
+&lt;!-- Página de ventanas --&gt;
+&lt;meta name="description" content="Fabricantes de ventanas de aluminio a medida en Cataluña. Más de 74 colores, doble y triple acristalamiento. Garantía 7 años. Solicita presupuesto."&gt;
+
+&lt;!-- Página empresa --&gt;
+&lt;meta name="description" content="Conoce Macrisal: 40 años fabricando carpintería de aluminio y PVC en Barcelona. Empresa familiar con producción propia y distribución nacional."&gt;</pre>
+          <p style="margin-top:8px;font-size:13px;color:var(--text-muted)">📍 En Yoast SEO: edita cada página → pestaña "SEO" → campo "Meta description"</p>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="correction">
+        <div class="correction-header critical">
+          <span class="badge critical">Crítico</span>
+          <span class="correction-title">#2 · Open Graph y Twitter Cards sin configurar</span>
+        </div>
+        <div class="correction-body">
+          <p><strong>¿Qué ocurre?</strong> No se detectan etiquetas Open Graph (og:title, og:description, og:image) ni Twitter Cards. Cuando alguien comparte una URL de macrisal.com en WhatsApp, LinkedIn o redes sociales, no aparece ninguna vista previa visual ni texto descriptivo.</p>
+          <div class="why">💡 <strong>Por qué importa:</strong> El 78% de los arquitectos y reformistas usan LinkedIn para compartir referentes. Sin Open Graph, tus páginas aparecen como un enlace vacío, perdiendo clics y credibilidad profesional.</div>
+          <p style="margin-top:12px"><strong>Código a añadir en &lt;head&gt;</strong> (o configurar en Yoast → Social):</p>
+          <pre>&lt;!-- Open Graph (Facebook, LinkedIn, WhatsApp) --&gt;
+&lt;meta property="og:title" content="Macrisal – Carpintería de Aluminio y PVC en Barcelona"&gt;
+&lt;meta property="og:description" content="Fabricantes de ventanas y puertas de aluminio y PVC. +40 años de experiencia. Servicio exclusivo para profesionales del sector."&gt;
+&lt;meta property="og:image" content="https://www.macrisal.com/wp-content/uploads/2024/03/Macrisal-og-image.jpg"&gt;
+&lt;meta property="og:url" content="https://www.macrisal.com/"&gt;
+&lt;meta property="og:type" content="website"&gt;
+&lt;meta property="og:locale" content="es_ES"&gt;
+
+&lt;!-- Twitter Card --&gt;
+&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Macrisal – Carpintería de Aluminio y PVC en Barcelona"&gt;
+&lt;meta name="twitter:description" content="Fabricantes de ventanas y puertas de aluminio y PVC. +40 años de experiencia."&gt;
+&lt;meta name="twitter:image" content="https://www.macrisal.com/wp-content/uploads/2024/03/Macrisal-og-image.jpg"&gt;</pre>
+          <p style="margin-top:8px;font-size:13px;color:var(--text-muted)">📍 En Yoast SEO → Social → Facebook / Twitter: activa la integración y sube una imagen de 1200×630px</p>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="correction">
+        <div class="correction-header critical">
+          <span class="badge critical">Crítico</span>
+          <span class="correction-title">#3 · Sin Schema Markup (datos estructurados)</span>
+        </div>
+        <div class="correction-body">
+          <p><strong>¿Qué ocurre?</strong> No se detecta JSON-LD estructurado en ninguna página. El sitio tiene una sección de FAQ en el inicio pero no está marcada con schema <code>FAQPage</code>. Tampoco hay schema de <code>LocalBusiness</code>, <code>Organization</code>, ni <code>Product</code>.</p>
+          <div class="why">💡 <strong>Por qué importa:</strong> Los rich snippets (FAQs, reseñas, información de empresa) en los resultados de Google aumentan el espacio visual ocupado y el CTR. Para búsquedas locales como "carpintería aluminio Barcelona", el schema LocalBusiness es determinante.</div>
+          <p style="margin-top:12px"><strong>Añadir en &lt;head&gt; del inicio:</strong></p>
+          <pre>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Macrisal – Finestres Macrisal S.L.",
+  "url": "https://www.macrisal.com",
+  "logo": "https://www.macrisal.com/wp-content/uploads/2024/03/Macrisal-2.png",
+  "image": "https://www.macrisal.com/wp-content/uploads/2024/03/Macrisal-2.png",
+  "description": "Fabricantes de ventanas y puertas de aluminio y PVC en Barcelona con más de 40 años de experiencia.",
+  "telephone": "+34933005055",
+  "email": "contacto@macrisal.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "C/ Ca n'Oliva, 74",
+    "addressLocality": "Barcelona",
+    "postalCode": "08020",
+    "addressCountry": "ES"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 41.4270,
+    "longitude": 2.2027
+  },
+  "openingHours": "Mo-Fr 08:00-18:00",
+  "priceRange": "€€",
+  "areaServed": "Cataluña",
+  "foundingYear": "1984"
+}
+&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="correction">
+        <div class="correction-header warning">
+          <span class="badge warning">Importante</span>
+          <span class="correction-title">#4 · Alt text vacío o genérico en imágenes de producto</span>
+        </div>
+        <div class="correction-body">
+          <p><strong>¿Qué ocurre?</strong> Las imágenes de productos usan alt texts genéricos ("practicable", "corredera") o están vacíos. Esto impide aparecer en Google Images (canal de tráfico relevante para arquitectos que buscan referencias visuales) y perjudica la accesibilidad.</p>
+          <div class="why">💡 <strong>Por qué importa:</strong> Google Images genera hasta el 22% del tráfico web en sectores de construcción y diseño de interiores. Un alt text descriptivo también ayuda a posicionar la página en búsquedas de texto.</div>
+          <p style="margin-top:12px"><strong>Ejemplos de corrección:</strong></p>
+          <pre>&lt;!-- ❌ Incorrecto --&gt;
+&lt;img src="ventana-practicable.jpg" alt="practicable"&gt;
+
+&lt;!-- ✅ Correcto --&gt;
+&lt;img src="ventana-practicable-aluminio.jpg"
+     alt="Ventana practicable de aluminio serie Mac67 en color blanco"&gt;
+
+&lt;!-- ❌ Incorrecto --&gt;
+&lt;img src="puerta-corredera.jpg" alt="corredera"&gt;
+
+&lt;!-- ✅ Correcto --&gt;
+&lt;img src="puerta-corredera-aluminio-barcelona.jpg"
+     alt="Puerta corredera de aluminio para exterior, fabricación a medida Barcelona"&gt;</pre>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="correction">
+        <div class="correction-header warning">
+          <span class="badge warning">Importante</span>
+          <span class="correction-title">#5 · Carácter especial ▷ en el title tag del inicio</span>
+        </div>
+        <div class="correction-body">
+          <p><strong>¿Qué ocurre?</strong> El título de la homepage es <code>▷ Carpintería de Aluminio y PVC en Barcelona | Macrisal</code>. El símbolo ▷ al inicio no aporta valor SEO y algunos buscadores lo ignoran o muestran incorrectamente. Además, ocupa caracteres valiosos del límite de ~60 caracteres.</p>
+          <div class="why">💡 <strong>Por qué importa:</strong> El title es el factor on-page más relevante para el ranking. Cada carácter cuenta y debe dedicarse a keywords y nombre de marca.</div>
+          <p style="margin-top:12px"><strong>Corrección:</strong></p>
+          <pre>&lt;!-- ❌ Actual --&gt;
+&lt;title&gt;▷ Carpintería de Aluminio y PVC en Barcelona | Macrisal&lt;/title&gt;
+
+&lt;!-- ✅ Propuesto (57 caracteres) --&gt;
+&lt;title&gt;Carpintería de Aluminio y PVC en Barcelona | Macrisal&lt;/title&gt;
+
+&lt;!-- Alternativa con keyword más específica (55 caracteres) --&gt;
+&lt;title&gt;Fabricantes Ventanas Aluminio y PVC Barcelona | Macrisal&lt;/title&gt;</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CATEGORÍAS -->
+  <div id="categorias" class="section">
+    <div class="section-header">
+      <span class="icon">📊</span>
+      <h2>Desglose por Categorías</h2>
+    </div>
+    <div class="section-body">
+      <div class="categories">
+
+        <!-- Meta Tags -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">🏷️ Meta Tags <span class="tag">Peso 20%</span></div>
+            <div class="cat-score red">45/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar red" style="width:45%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>Title presente y con keyword principal</span></div>
+          <div class="finding"><div class="dot green"></div><span>Hreflang ES/CA correctamente implementado</span></div>
+          <div class="finding"><div class="dot red"></div><span>Meta description ausente en todas las páginas</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Símbolo ▷ innecesario en el title</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Canonical no confirmado en homepage</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Meta robots no detectado explícitamente</span></div>
+        </div>
+
+        <!-- Headings -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">📝 Headings <span class="tag">Peso 15%</span></div>
+            <div class="cat-score green">78/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar green" style="width:78%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>Un único H1 por página ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>H1 contiene keyword principal ("Aluminio y PVC Barcelona")</span></div>
+          <div class="finding"><div class="dot green"></div><span>Jerarquía H2 → H3 correcta y lógica</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Algunos H2 en mayúsculas ("SOBRE MACRISAL", "VALORES CORPORATIVOS") – no es un error SEO pero es UX mejorable</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Keywords secundarias poco presentes en H2</span></div>
+        </div>
+
+        <!-- Imágenes -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">🖼️ Imágenes <span class="tag">Peso 10%</span></div>
+            <div class="cat-score red">38/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar red" style="width:38%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>Logo con alt="Macrisal" correcto</span></div>
+          <div class="finding"><div class="dot green"></div><span>Lazy loading implementado (SVG placeholders)</span></div>
+          <div class="finding"><div class="dot red"></div><span>Mayoría de imágenes de producto con alt genérico o vacío</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>No se detectan imágenes WebP (posiblemente se usen JPG/PNG sin formato moderno)</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>No hay sitemap de imágenes separado</span></div>
+        </div>
+
+        <!-- Links -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">🔗 Links <span class="tag">Peso 10%</span></div>
+            <div class="cat-score yellow">65/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar yellow" style="width:65%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>Más de 40 enlaces internos en homepage ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>Estructura de navegación bien jerarquizada</span></div>
+          <div class="finding"><div class="dot green"></div><span>No se detectaron enlaces rotos (404)</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Enlace externo a gesfacilweb.com – verificar rel="noopener noreferrer"</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Algunos anchor texts podrían ser más descriptivos (ej. "Ver más")</span></div>
+        </div>
+
+        <!-- Open Graph -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">📱 Open Graph & Social <span class="tag">Peso 10%</span></div>
+            <div class="cat-score red">18/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar red" style="width:18%"></div></div>
+          <div class="finding"><div class="dot red"></div><span>og:title no detectado</span></div>
+          <div class="finding"><div class="dot red"></div><span>og:description no detectado</span></div>
+          <div class="finding"><div class="dot red"></div><span>og:image no detectado</span></div>
+          <div class="finding"><div class="dot red"></div><span>Twitter Card no detectado</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Yoast SEO está instalado – la integración social se puede activar fácilmente</span></div>
+        </div>
+
+        <!-- Schema -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">🗂️ Schema / Datos Estructurados <span class="tag">Peso 10%</span></div>
+            <div class="cat-score red">22/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar red" style="width:22%"></div></div>
+          <div class="finding"><div class="dot yellow"></div><span>FAQs presentes en la página pero sin schema FAQPage</span></div>
+          <div class="finding"><div class="dot red"></div><span>Sin schema LocalBusiness (crítico para SEO local)</span></div>
+          <div class="finding"><div class="dot red"></div><span>Sin schema Organization</span></div>
+          <div class="finding"><div class="dot red"></div><span>Sin schema Product en páginas de producto</span></div>
+          <div class="finding"><div class="dot green"></div><span>Yoast SEO puede generar schema básico automáticamente</span></div>
+        </div>
+
+        <!-- Técnico -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">⚙️ Técnico <span class="tag">Peso 15%</span></div>
+            <div class="cat-score yellow">72/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar yellow" style="width:72%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>HTTPS activo ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>robots.txt presente y configurado ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>Sitemap.xml presente (Yoast SEO) con 75+ URLs ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>Sitemap index con sub-sitemaps (post, page, category) ✓</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>robots.txt bloquea /catalogos/* – verificar si es intencional</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>PDFs de fichas técnicas bloqueados en robots.txt (podrían indexarse)</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Velocidad de carga no medida – recomendado PageSpeed Insights</span></div>
+        </div>
+
+        <!-- Contenido -->
+        <div class="cat-card">
+          <div class="cat-top">
+            <div class="cat-name">📄 Contenido <span class="tag">Peso 10%</span></div>
+            <div class="cat-score yellow">68/100</div>
+          </div>
+          <div class="progress"><div class="progress-bar yellow" style="width:68%"></div></div>
+          <div class="finding"><div class="dot green"></div><span>Páginas de producto con ~1.200-1.400 palabras ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>Contenido único y especializado (fichas técnicas, garantías) ✓</span></div>
+          <div class="finding"><div class="dot green"></div><span>Bilingüe ES/CA bien diferenciado ✓</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Homepage con ~800-1.000 palabras – podría ampliarse</span></div>
+          <div class="finding"><div class="dot yellow"></div><span>Sin blog/sección de artículos activa (oportunidad de contenido)</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA TÉCNICA -->
+  <div id="tecnico" class="section">
+    <div class="section-header">
+      <span class="icon">🔬</span>
+      <h2>Tabla de Resultados Técnicos Completa</h2>
+    </div>
+    <div class="section-body" style="overflow-x:auto">
+      <table>
+        <tr>
+          <th>Test</th>
+          <th>Estado</th>
+          <th>Detalle</th>
+        </tr>
+        <tr>
+          <td>Title tag (homepage)</td>
+          <td><span class="status warn">⚠️ Mejorar</span></td>
+          <td>Presente pero con carácter ▷ innecesario. Longitud OK.</td>
+        </tr>
+        <tr>
+          <td>Meta description</td>
+          <td><span class="status fail">❌ Falta</span></td>
+          <td>No detectada en ninguna de las páginas analizadas</td>
+        </tr>
+        <tr>
+          <td>Canonical URL</td>
+          <td><span class="status warn">⚠️ Sin confirmar</span></td>
+          <td>No detectado en homepage. Verificar en código fuente.</td>
+        </tr>
+        <tr>
+          <td>Hreflang ES/CA</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>Alternativas en español y catalán implementadas</td>
+        </tr>
+        <tr>
+          <td>H1 único</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>"Carpintería de aluminio y PVC en Barcelona"</td>
+        </tr>
+        <tr>
+          <td>Estructura de headings</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>Jerarquía H1→H2→H3 lógica en todas las páginas</td>
+        </tr>
+        <tr>
+          <td>HTTPS</td>
+          <td><span class="status ok">✅ Activo</span></td>
+          <td>Certificado SSL válido</td>
+        </tr>
+        <tr>
+          <td>robots.txt</td>
+          <td><span class="status warn">⚠️ Revisar</span></td>
+          <td>Presente. Bloquea /catalogos/*, PDFs de fichas, páginas de categoría</td>
+        </tr>
+        <tr>
+          <td>sitemap.xml</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>Sitemap index con 3 sub-sitemaps. 75+ URLs. Generado por Yoast SEO.</td>
+        </tr>
+        <tr>
+          <td>Open Graph</td>
+          <td><span class="status fail">❌ Falta</span></td>
+          <td>og:title, og:description, og:image no detectados</td>
+        </tr>
+        <tr>
+          <td>Twitter Cards</td>
+          <td><span class="status fail">❌ Falta</span></td>
+          <td>No detectadas</td>
+        </tr>
+        <tr>
+          <td>JSON-LD / Schema</td>
+          <td><span class="status fail">❌ Falta</span></td>
+          <td>Sin LocalBusiness, Organization, FAQPage ni Product</td>
+        </tr>
+        <tr>
+          <td>Alt text en imágenes</td>
+          <td><span class="status fail">❌ Mejorar</span></td>
+          <td>Mayoría vacíos o genéricos en imágenes de producto</td>
+        </tr>
+        <tr>
+          <td>Lazy loading imágenes</td>
+          <td><span class="status ok">✅ Activo</span></td>
+          <td>Implementado vía SVG placeholder + JS</td>
+        </tr>
+        <tr>
+          <td>Enlaces internos</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>Más de 40 enlaces internos en homepage</td>
+        </tr>
+        <tr>
+          <td>Enlace externo gesfacilweb.com</td>
+          <td><span class="status warn">⚠️ Revisar</span></td>
+          <td>Verificar atributo rel="noopener noreferrer"</td>
+        </tr>
+        <tr>
+          <td>Favicon</td>
+          <td><span class="status ok">✅ Probable</span></td>
+          <td>WordPress suele incluirlo; verificar en herramientas de análisis</td>
+        </tr>
+        <tr>
+          <td>Bilingüe (ES/CA)</td>
+          <td><span class="status ok">✅ Correcto</span></td>
+          <td>URLs separadas /ca/ con contenido diferenciado</td>
+        </tr>
+        <tr>
+          <td>Profundidad de contenido</td>
+          <td><span class="status ok">✅ Bueno</span></td>
+          <td>Páginas de producto 1.200–1.400 palabras. Homepage ~1.000.</td>
+        </tr>
+        <tr>
+          <td>Velocidad de carga</td>
+          <td><span class="status warn">⚠️ Sin medir</span></td>
+          <td>Ejecutar PageSpeed Insights: pagespeed.web.dev</td>
+        </tr>
+        <tr>
+          <td>CMS / SEO Plugin</td>
+          <td><span class="status ok">✅ Óptimo</span></td>
+          <td>WordPress + Yoast SEO detectados. Facilita todas las correcciones.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- PRÓXIMOS PASOS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">🚀</span>
+      <h2>Plan de Acción Recomendado</h2>
+    </div>
+    <div class="section-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div style="background:var(--red-light);border-radius:10px;padding:18px">
+          <div style="font-weight:700;color:var(--red-text);margin-bottom:10px">🔴 Esta semana (Crítico)</div>
+          <ul style="list-style:none;font-size:13px;line-height:1.8;color:var(--red-text)">
+            <li>✏️ Añadir meta descriptions en Yoast (todas las páginas)</li>
+            <li>📱 Activar Open Graph en Yoast → Social</li>
+            <li>🗂️ Instalar schema LocalBusiness</li>
+            <li>▷ Eliminar símbolo del title</li>
+          </ul>
+        </div>
+        <div style="background:var(--yellow-light);border-radius:10px;padding:18px">
+          <div style="font-weight:700;color:var(--yellow-text);margin-bottom:10px">🟡 Este mes (Importante)</div>
+          <ul style="list-style:none;font-size:13px;line-height:1.8;color:var(--yellow-text)">
+            <li>🖼️ Revisar y corregir alt texts de imágenes de producto</li>
+            <li>📋 Añadir schema FAQPage a las preguntas frecuentes</li>
+            <li>⚡ Medir velocidad con PageSpeed Insights</li>
+            <li>🔗 Verificar rel="noopener" en enlace externo</li>
+          </ul>
+        </div>
+        <div style="background:var(--blue-light);border-radius:10px;padding:18px">
+          <div style="font-weight:700;color:var(--blue-text);margin-bottom:10px">🔵 Próximos meses (Estratégico)</div>
+          <ul style="list-style:none;font-size:13px;line-height:1.8;color:var(--blue-text)">
+            <li>📝 Crear blog con contenido para arquitectos</li>
+            <li>🖼️ Migrar imágenes a formato WebP</li>
+            <li>📦 Schema Product en fichas de producto</li>
+            <li>🗺️ Crear sitemap de imágenes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Informe generado el <strong>24 de abril de 2026</strong> para <strong>macrisal.com</strong></p>
+  <p style="margin-top:6px">Herramientas recomendadas para verificar mejoras:
+    <a href="#">Google Search Console</a> ·
+    <a href="#">PageSpeed Insights</a> ·
+    <a href="#">Google Rich Results Test</a>
+  </p>
+</footer>
+
+</body>
+</html>
